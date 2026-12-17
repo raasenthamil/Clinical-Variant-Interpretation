@@ -1,0 +1,446 @@
+{
+    "a_galaxy_workflow": "true",
+    "annotation": "Raw FASTQ \u2192 QC (FastQC) \u2192 Alignment (BWA-MEM) \u2192 Variant Calling (FreeBayes) \u2192 Annotation (SnpEff / VEP) \u2192 Filtering (gnomAD &lt;1%, ClinVar) \u2192 ACMG Classification \u2192 Clinical Report",
+    "comments": [],
+    "creator": [
+        {
+            "class": "Person",
+            "identifier": "https://orcid.org/0000-0002-4688-0395",
+            "name": "Senthamilselvi R"
+        }
+    ],
+    "format-version": "0.1",
+    "license": "MIT",
+    "name": "Clinical-variant-analysis",
+    "readme": "# Clinical SNV Analysis using Galaxy\n\n## Sample\n- **Sample ID:** NA12878\n- **Type:** Human Reference Sample (Genome in a Bottle - GIAB / HapMap CEPH)\n- **Data:** Whole Genome Sequencing (WGS) - Paired-end FASTQ\n\n## Overview\nSNV (Single Nucleotide Variant) analysis pipeline built in Galaxy for clinical variant interpretation. WGS data from NA12878 was processed through QC, mapping, variant calling, filtering and annotation to identify clinically relevant variants.\n\n## Tools Used\n- FastQC, MultiQC\n- Samtools Flagstat\n- BWA-MEM, Samtools\n- FreeBayes\n- SnpEff\n\n## Workflow\n\n### 1. QC Check\n- Uploaded NA12878 WGS raw FASTQ files to Galaxy\n- Ran **FastQC** to check read quality, GC content, adapter contamination and duplication\n- Checked per-base sequence quality and read length\n- Used **MultiQC** to combine and summarize all FastQC reports\n\n### 2. Mapping / Alignment\n- Aligned cleaned reads to human reference genome **GRCh38/hg38** using **BWA-MEM**\n- Converted SAM to sorted BAM using **Samtools**\n- Ran **Samtools Flagstat** to check mapping rate, properly paired reads, duplicates and total reads\n- Indexed BAM file for downstream analysis\n\n### 3. Variant Calling\n- Called variants from sorted BAM file using **FreeBayes**\n- Generated raw VCF file containing SNVs and Indels\n- Checked total variant count, QUAL score and depth (DP)\n\n### 4. Filtering\n- Filtered variants based on:\n    - Quality: QUAL > 20, DP > 10\n    - Population frequency: gnomAD AF < 0.01 (1%)\n    - Functional region: Exonic / Splice-site variants prioritized\n- Removed common and low-quality variants\n\n### 5. Annotation\n- Annotated filtered VCF using **SnpEff eff**\n- Added information:\n    - Gene, Transcript, HGVS (c. / p.)\n    - Consequence: Missense / Nonsense / Frameshift / Splice-site\n    - Population frequency: gnomAD\n    - Clinical significance: ClinVar\n    - In-silico predictors: SIFT, PolyPhen-2, CADD\n\n### 6. Interpretation\n- Classified final variants using **ACMG Guidelines**\n- Categories: Pathogenic / Likely Pathogenic / VUS / Likely Benign / Benign\n- Verified using ClinVar, gnomAD, OMIM and literature\n- Prepared clinical report with HGVS, classification and interpretation\n\n## Output\n- Filtered & Annotated VCF\n- Final candidate variant list\n- ACMG classification & Clinical Report\n\n## License\nMIT License",
+    "report": {
+        "markdown": "\n# Workflow Execution Report\n\n## Workflow Inputs\n```galaxy\ninvocation_inputs()\n```\n\n## Workflow Outputs\n```galaxy\ninvocation_outputs()\n```\n\n## Workflow\n```galaxy\nworkflow_display()\n```\n"
+    },
+    "steps": {
+        "0": {
+            "annotation": "input1",
+            "content_id": null,
+            "errors": null,
+            "id": 0,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "input1",
+                    "name": "NA12878.hiseq.wgs_chr20_2mb.30xPE.fastq_1"
+                }
+            ],
+            "label": "NA12878.hiseq.wgs_chr20_2mb.30xPE.fastq_1",
+            "name": "Input dataset",
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 0
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"format\": [\"fastqsanger.gz\"], \"tag\": null}",
+            "tool_version": null,
+            "type": "data_input",
+            "uuid": "29163bce-f1d9-4ba0-9a69-06da18d59dca",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "1": {
+            "annotation": "input2",
+            "content_id": null,
+            "errors": null,
+            "id": 1,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "description": "input2",
+                    "name": "NA12878.hiseq.wgs_chr20_2mb.30xPE.fastq_2"
+                }
+            ],
+            "label": "NA12878.hiseq.wgs_chr20_2mb.30xPE.fastq_2",
+            "name": "Input dataset",
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 120
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"format\": [\"fastqsanger.gz\"], \"tag\": null}",
+            "tool_version": null,
+            "type": "data_input",
+            "uuid": "a6275981-d5e5-4289-afc1-5171a72b12b6",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "2": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/sra_tools/fasterq_dump/3.1.1+galaxy1",
+            "errors": null,
+            "id": 2,
+            "input_connections": {},
+            "inputs": [],
+            "label": "seq_download",
+            "name": "Faster Download and Extract Reads in FASTQ",
+            "outputs": [
+                {
+                    "name": "list_paired",
+                    "type": "input"
+                },
+                {
+                    "name": "output_collection",
+                    "type": "input"
+                },
+                {
+                    "name": "output_collection_other",
+                    "type": "input"
+                },
+                {
+                    "name": "log",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 0,
+                "top": 239.99998643663196
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/sra_tools/fasterq_dump/3.1.1+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "2b2eb47e8e84",
+                "name": "sra_tools",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__workflow_invocation_uuid__\": \"a9660b4cdf8e11f18170b42e99728f38\", \"adv\": {\"seq_defline\": \"@$ac.$sn/$ri\", \"minlen\": null, \"split\": \"--split-3\", \"skip_technical\": true}, \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/?.len\", \"input\": {\"input_select\": \"accession_number\", \"__current_case__\": 0, \"accession\": \"SRR11904637\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "3.1.1+galaxy1",
+            "type": "tool",
+            "uuid": "e9142af0-60b7-4998-ae5f-4fd37a5fd82c",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "3": {
+            "annotation": "",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+            "errors": null,
+            "id": 3,
+            "input_connections": {
+                "input_file": {
+                    "id": 0,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": null,
+            "name": "FastQC",
+            "outputs": [
+                {
+                    "name": "html_file",
+                    "type": "html"
+                },
+                {
+                    "name": "text_file",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 220,
+                "top": 120
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "2c64fded1286",
+                "name": "fastqc",
+                "owner": "devteam",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"adapters\": null, \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/hg38Patch2.len\", \"contaminants\": null, \"input_file\": {\"__class__\": \"ConnectedValue\"}, \"kmers\": \"7\", \"limits\": null, \"min_length\": null, \"nogroup\": false, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.74+galaxy1",
+            "type": "tool",
+            "uuid": "a22fd45a-df0a-432b-8072-4e1cf15a2fcb",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "4": {
+            "annotation": "must check reference genome hg38",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/bwa_mem2/bwa_mem2/2.3+galaxy1",
+            "errors": null,
+            "id": 4,
+            "input_connections": {
+                "fastq_input|fastq_input1": {
+                    "id": 0,
+                    "output_name": "output"
+                },
+                "fastq_input|fastq_input2": {
+                    "id": 1,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [
+                {
+                    "description": "runtime parameter for tool BWA-MEM2",
+                    "name": "fastq_input"
+                },
+                {
+                    "description": "runtime parameter for tool BWA-MEM2",
+                    "name": "fastq_input"
+                }
+            ],
+            "label": "mapping",
+            "name": "BWA-MEM2",
+            "outputs": [
+                {
+                    "name": "bam_output",
+                    "type": "bam"
+                }
+            ],
+            "position": {
+                "left": 220,
+                "top": 0
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/bwa_mem2/bwa_mem2/2.3+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "7febc71de9c3",
+                "name": "bwa_mem2",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"analysis_type\": {\"analysis_type_selector\": \"illumina\", \"__current_case__\": 0}, \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/hg38Patch2.len\", \"fastq_input\": {\"fastq_input_selector\": \"paired\", \"__current_case__\": 0, \"fastq_input1\": {\"__class__\": \"ConnectedValue\"}, \"fastq_input2\": {\"__class__\": \"ConnectedValue\"}, \"iset_stats\": null}, \"output_sort\": \"coordinate\", \"reference_source\": {\"reference_source_selector\": \"cached\", \"__current_case__\": 0, \"ref_file\": \"hg38\"}, \"rg\": {\"rg_selector\": \"do_not_set\", \"__current_case__\": 3}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "2.3+galaxy1",
+            "type": "tool",
+            "uuid": "6a354c71-fa0b-42bf-bbcc-095dfde16022",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "5": {
+            "annotation": "Must check qc before start work",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+            "errors": null,
+            "id": 5,
+            "input_connections": {
+                "input_file": {
+                    "id": 1,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "label": "QC_check",
+            "name": "FastQC",
+            "outputs": [
+                {
+                    "name": "html_file",
+                    "type": "html"
+                },
+                {
+                    "name": "text_file",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 220,
+                "top": 240
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "2c64fded1286",
+                "name": "fastqc",
+                "owner": "devteam",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"adapters\": null, \"chromInfo\": \"/opt/galaxy/tool-data/shared/ucsc/chrom/hg38Patch2.len\", \"contaminants\": null, \"input_file\": {\"__class__\": \"ConnectedValue\"}, \"kmers\": \"7\", \"limits\": null, \"min_length\": null, \"nogroup\": false, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "0.74+galaxy1",
+            "type": "tool",
+            "uuid": "819a94c0-1c14-42b0-aa4a-b599917ce2ac",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "6": {
+            "annotation": "check hg38",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/samtools_flagstat/samtools_flagstat/2.0.8",
+            "errors": null,
+            "id": 6,
+            "input_connections": {
+                "input1": {
+                    "id": 4,
+                    "output_name": "bam_output"
+                }
+            },
+            "inputs": [],
+            "label": "map medium and long reads",
+            "name": "Samtools flagstat",
+            "outputs": [
+                {
+                    "name": "output1",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 440,
+                "top": 3.3908420640216264e-06
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/samtools_flagstat/samtools_flagstat/2.0.8",
+            "tool_shed_repository": {
+                "changeset_revision": "a0d8e49a018c",
+                "name": "samtools_flagstat",
+                "owner": "devteam",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"chromInfo\": \"/data/db/reference_genomes/hg38/len/hg38.len\", \"input1\": {\"__class__\": \"ConnectedValue\"}, \"output_fmt\": \"txt\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "2.0.8",
+            "type": "tool",
+            "uuid": "951b4d80-9b19-4edb-a5fe-baa040456872",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "7": {
+            "annotation": "vcf filter",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/freebayes/freebayes/1.3.10+galaxy1",
+            "errors": null,
+            "id": 7,
+            "input_connections": {
+                "reference_source|batchmode|input_bams": {
+                    "id": 4,
+                    "output_name": "bam_output"
+                }
+            },
+            "inputs": [],
+            "label": "variant calling",
+            "name": "FreeBayes",
+            "outputs": [
+                {
+                    "name": "output_vcf",
+                    "type": "vcf"
+                }
+            ],
+            "position": {
+                "left": 440,
+                "top": 120
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/freebayes/freebayes/1.3.10+galaxy1",
+            "tool_shed_repository": {
+                "changeset_revision": "ae2f044f7b1c",
+                "name": "freebayes",
+                "owner": "devteam",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"chromInfo\": \"/data/db/reference_genomes/hg38/len/hg38.len\", \"coverage_options\": {\"coverage_options_selector\": \"do_not_set\", \"__current_case__\": 1}, \"options_type\": {\"options_type_selector\": \"simple\", \"__current_case__\": 1}, \"output_options\": {\"flavor\": \"vcf\", \"__current_case__\": 0}, \"reference_source\": {\"reference_source_selector\": \"cached\", \"__current_case__\": 0, \"batchmode\": {\"processmode\": \"individual\", \"__current_case__\": 0, \"input_bams\": {\"__class__\": \"ConnectedValue\"}}, \"ref_file\": \"hg38\"}, \"target_limit_type\": {\"target_limit_type_selector\": \"do_not_limit\", \"__current_case__\": 0}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.3.10+galaxy1",
+            "type": "tool",
+            "uuid": "b945e094-085f-465a-86db-fef44bb421af",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "8": {
+            "annotation": "QUAL&gt;20\nDP&gt;10",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/vcffilter/vcffilter2/1.0.0_rc3+galaxy4",
+            "errors": null,
+            "id": 8,
+            "input_connections": {
+                "input1": {
+                    "id": 7,
+                    "output_name": "output_vcf"
+                }
+            },
+            "inputs": [],
+            "label": "filter vcf dataset",
+            "name": "VCFfilter:",
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "vcf"
+                }
+            ],
+            "position": {
+                "left": 660,
+                "top": 0
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/vcffilter/vcffilter2/1.0.0_rc3+galaxy4",
+            "tool_shed_repository": {
+                "changeset_revision": "1ce46fc2168a",
+                "name": "vcffilter",
+                "owner": "devteam",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"allele_tag\": false, \"append_filter\": false, \"chromInfo\": \"/data/db/reference_genomes/hg38/len/hg38.len\", \"filter_repeat\": [{\"__index__\": 0, \"filter_type\": \"-f\", \"filter_value\": \"QUAL > 20\"}, {\"__index__\": 1, \"filter_type\": \"-f\", \"filter_value\": \"DP > 10\"}], \"filter_sites\": false, \"input1\": {\"__class__\": \"ConnectedValue\"}, \"invert\": false, \"or\": false, \"region\": null, \"tag_fail\": false, \"tag_pass\": false, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.0_rc3+galaxy4",
+            "type": "tool",
+            "uuid": "0cd19e08-e1e8-454a-960f-6355afd87235",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "9": {
+            "annotation": "Data annotation",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/snpeff/snpEff/5.4+galaxy0",
+            "errors": null,
+            "id": 9,
+            "input_connections": {
+                "input": {
+                    "id": 8,
+                    "output_name": "out_file1"
+                }
+            },
+            "inputs": [],
+            "label": "Annotation",
+            "name": "SnpEff eff:",
+            "outputs": [
+                {
+                    "name": "snpeff_output",
+                    "type": "vcf"
+                },
+                {
+                    "name": "statsFile",
+                    "type": "html"
+                },
+                {
+                    "name": "genes_file",
+                    "type": "tabular"
+                },
+                {
+                    "name": "csvFile",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 880,
+                "top": 0
+            },
+            "post_job_actions": {},
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/snpeff/snpEff/5.4+galaxy0",
+            "tool_shed_repository": {
+                "changeset_revision": "908f2c5fedec",
+                "name": "snpeff",
+                "owner": "iuc",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "tool_state": "{\"__input_ext\": \"input\", \"__use_cached_job__\": \"true\", \"annotations\": null, \"chr\": \"chr\", \"chromInfo\": \"/data/db/reference_genomes/hg38/len/hg38.len\", \"csvStats\": true, \"filter\": {\"specificEffects\": \"no\", \"__current_case__\": 0}, \"filterOut\": null, \"generate_gene_stats\": true, \"generate_stats\": true, \"input\": {\"__class__\": \"ConnectedValue\"}, \"inputFormat\": \"vcf\", \"intervals\": null, \"noLog\": true, \"outputFormat\": \"vcf\", \"snpDb\": {\"genomeSrc\": \"cached\", \"__current_case__\": 0, \"genomeVersion\": \"hg38\", \"reg_section\": {\"regulation\": null}}, \"spliceRegion\": {\"setSpliceRegions\": \"no\", \"__current_case__\": 0}, \"spliceSiteSize\": \"2\", \"transcripts\": null, \"udLength\": \"0\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "5.4+galaxy0",
+            "type": "tool",
+            "uuid": "f057ed31-c829-4e24-a304-e1657eedac57",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "snpeff_output",
+                    "output_name": "snpeff_output",
+                    "uuid": "f9b6767b-928c-4bf9-89b7-d542ce30f737"
+                }
+            ]
+        }
+    },
+    "tags": [
+        "NA12878"
+    ],
+    "uuid": "f5576b7e-c23e-4327-b3eb-a23f08135c68",
+    "version": 4
+}
