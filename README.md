@@ -12,7 +12,6 @@ SNV (Single Nucleotide Variant) analysis pipeline built in Galaxy for clinical v
   
 ##Link
 https://usegalaxy.eu/published/workflow?id=2e528d2c4bccf7b5
-
 ## Workflow
 
 ### 1. QC Check
