@@ -1,0 +1,36 @@
+# NA12878 SNV Curation - Chr20 DEFB126 Region
+
+Sample: NA12878
+Genome: hg38
+Region: chr20:144,500-147,000
+Gene Focus: DEFB126 (NM_030931.4, MANE Select)
+
+## UCSC Visualization
+Link: https://genome.ucsc.edu/s/l/__QauoZo8maDQmWaEAplnIVpRk
+Screenshot: DEFB126_UCSC.png
+Track: VCFfilter on dataset 76 compressed - My filtered NA12878 VCF
+
+## Top 3 HIGH Impact - P1 (LoF Candidates)
+
+| # | CHR:POS | REF>ALT | Gene | c. / p. | GT | Impact |
+|---|---|---|---|---|---|---|
+| 1 | chr20:145514 | GCAAACAAAG>GCAAAG | DEFB126 | c.163_166delCAAA / p.Gln55fs | 0/1 | HIGH / frameshift |
+| 2 | chr20:145668 | TACCCCCGT>TACCCGT | DEFB126 | c.317_318delCC / p.Pro106fs | 0/1 | HIGH / frameshift |
+| 3 | chr20:1118382 | A>G | LOC105372493 | n.65+2T>C | 0/1 | HIGH / splice_donor |
+
+## Other 19 Variants - P2 / P3
+DEFB125, DEFB128, PSMF1, RAD21L1, NSFL1C, SIRP family (SIRPA, SIRPB1, SIRPB2, SIRPD, SIRPG)
+All MODERATE / missense - VUS, need ClinVar + gnomAD AF + REVEL
+
+## Curation Logic
+1. VEP Impact - HIGH > MODERATE
+2. Genotype - 0/1 vs 1/1
+3. Gene-disease validity - DEFB126 / SIRP not Mendelian haploinsufficient disease genes
+4. HIGH != Pathogenic - Need PVS1 + PM2 (gnomAD) + phenotype
+
+## What I Checked on UCSC
+- Variant in exon of DEFB126
+- OMIM Alleles / OMIM Genes
+- dbSNP 155 - known vs novel
+- PhyloP 100 Verts - conservation
+- GTEx - expression
