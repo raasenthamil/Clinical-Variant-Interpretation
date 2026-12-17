@@ -8,8 +8,8 @@ SNV (Single Nucleotide Variant) analysis pipeline built in Galaxy for clinical v
 - Samtools Flagstat
 - BWA-MEM, Samtools
 - FreeBayes
-- SnpEff
-- 
+- SnpEff eff
+  
 ##Link
 https://usegalaxy.eu/published/workflow?id=2e528d2c4bccf7b5
 
