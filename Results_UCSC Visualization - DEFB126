@@ -7,7 +7,7 @@ Gene Focus: DEFB126 (NM_030931.4, MANE Select)
 
 ## UCSC Visualization
 Link: https://genome.ucsc.edu/s/l/__QauoZo8maDQmWaEAplnIVpRk
-Track: VCFfilter on dataset 76 compressed - My filtered NA12878 VCF
+Track: NA12878_chr20_filtered.vcf
 
 ## Top 3 HIGH Impact - P1 (LoF Candidates)
 
